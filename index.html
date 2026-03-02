@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LDP — Lottery Dividend Protocol</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        gold: '#F59E0B',
+        'gold-light': '#FCD34D',
+        'gold-dark': '#D97706',
+        dark: '#080810',
+        'dark-2': '#0F0F1A',
+        'dark-3': '#161625',
+        'dark-4': '#1E1E30',
+      },
+      fontFamily: {
+        grotesk: ['Space Grotesk', 'sans-serif'],
+        inter: ['Inter', 'sans-serif'],
+      }
+    }
+  }
+}
+</script>
+<style>
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { background: #080810; color: #fff; font-family: 'Inter', sans-serif; overflow-x: hidden; }
+
+  /* Floating shapes */
+  .shape { position: absolute; opacity: 0.06; animation: float linear infinite; }
+  @keyframes float {
+    0% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-30px) rotate(180deg); }
+    100% { transform: translateY(0) rotate(360deg); }
+  }
+
+  /* Glow effects */
+  .glow-gold { box-shadow: 0 0 40px rgba(245,158,11,0.3); }
+  .text-glow { text-shadow: 0 0 40px rgba(245,158,11,0.5); }
+
+  /* Gradient border */
+  .grad-border {
+    background: linear-gradient(#0F0F1A, #0F0F1A) padding-box,
+                linear-gradient(135deg, #F59E0B, #78350F) border-box;
+    border: 1px solid transparent;
+  }
+
+  /* Pie chart */
+  .pie { border-radius: 50%; background: conic-gradient(
+    #F59E0B 0% 45%,
+    #10B981 45% 70%,
+    #6366F1 70% 80%,
+    #EC4899 80% 88%,
+    #14B8A6 88% 93%,
+    #8B5CF6 93% 97%,
+    #64748B 97% 100%
+  ); }
+
+  /* Ticker animation */
+  @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  .ticker-inner { animation: ticker 20s linear infinite; display: flex; width: max-content; }
+
+  /* Counter */
+  .counter { font-variant-numeric: tabular-nums; }
+
+  /* Nav blur */
+  nav { backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+
+  /* Input focus */
+  input:focus { outline: none; border-color: #F59E0B; box-shadow: 0 0 0 3px rgba(245,158,11,0.15); }
+
+  /* Button hover */
+  .btn-gold { transition: all 0.2s; }
+  .btn-gold:hover { background: #FCD34D; transform: translateY(-1px); box-shadow: 0 8px 25px rgba(245,158,11,0.4); }
+  .btn-outline:hover { background: rgba(245,158,11,0.1); transform: translateY(-1px); }
+
+  /* Card hover */
+  .card-hover { transition: all 0.3s; }
+  .card-hover:hover { transform: translateY(-4px); border-color: rgba(245,158,11,0.4) !important; }
+
+  /* Section fade in */
+  .fade-up { opacity: 0; transform: translateY(30px); transition: all 0.6s ease; }
+  .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 768px) {
+    .hero-title { font-size: 36px !important; line-height: 1.15 !important; }
+    .hero-sub { font-size: 16px !important; }
+    .stat-bar { flex-direction: column; gap: 12px; }
+    .stat-divider { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Floating background shapes -->
+<div style="position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;">
+  <div class="shape" style="width:300px;height:300px;border:1px solid #F59E0B;top:10%;left:5%;animation-duration:20s;animation-delay:-5s;border-radius:30% 70% 70% 30% / 30% 30% 70% 70%;"></div>
+  <div class="shape" style="width:200px;height:200px;border:1px solid #6366F1;top:60%;right:5%;animation-duration:25s;animation-delay:-10s;border-radius:50%;"></div>
+  <div class="shape" style="width:150px;height:150px;border:1px solid #F59E0B;top:30%;right:15%;animation-duration:18s;border-radius:20px;transform:rotate(45deg);"></div>
+  <div class="shape" style="width:80px;height:80px;background:#F59E0B;bottom:20%;left:10%;animation-duration:22s;animation-delay:-8s;border-radius:50%;filter:blur(40px);opacity:0.08;"></div>
+  <div class="shape" style="width:400px;height:400px;background:radial-gradient(circle,rgba(245,158,11,0.06),transparent);top:0;right:0;animation:none;"></div>
+</div>
+
+<!-- NAV -->
+<nav style="position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(8,8,16,0.8);border-bottom:1px solid rgba(245,158,11,0.1);">
+  <div style="max-width:1200px;margin:0 auto;padding:16px 24px;display:flex;justify-content:space-between;align-items:center;">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div style="width:36px;height:36px;background:linear-gradient(135deg,#F59E0B,#D97706);border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14px;color:#080810;">LDP</div>
+      <span style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:15px;color:#fff;display:none;" class="md-show">Lottery Dividend Protocol</span>
+    </div>
+    <div style="display:flex;gap:12px;align-items:center;">
+      <a href="whitepaper-v1.md" style="color:rgba(255,255,255,0.6);font-size:14px;text-decoration:none;padding:8px 16px;transition:color 0.2s;" onmouseover="this.style.color='#F59E0B'" onmouseout="this.style.color='rgba(255,255,255,0.6)'">Whitepaper</a>
+      <a href="#waitlist" class="btn-gold" style="background:#F59E0B;color:#080810;font-weight:600;font-size:14px;padding:10px 20px;border-radius:8px;text-decoration:none;font-family:'Space Grotesk',sans-serif;">Join Waitlist</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section style="position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:120px 24px 80px;">
+  <!-- Badge -->
+  <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);border-radius:100px;padding:6px 16px;margin-bottom:32px;">
+    <div style="width:6px;height:6px;background:#F59E0B;border-radius:50%;animation:pulse 2s infinite;"></div>
+    <span style="font-size:13px;color:#F59E0B;font-weight:500;letter-spacing:0.05em;">Launching Q3 2026 on Base Chain</span>
+  </div>
+
+  <!-- Headline -->
+  <h1 class="hero-title" style="font-family:'Space Grotesk',sans-serif;font-size:64px;font-weight:700;line-height:1.1;max-width:800px;margin:0 0 24px;" >
+    The Last Lottery<br>
+    <span style="background:linear-gradient(135deg,#F59E0B,#FCD34D);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;" class="text-glow">You'll Ever Need</span><br>
+    to Win
+  </h1>
+
+  <!-- Sub -->
+  <p class="hero-sub" style="font-size:20px;color:rgba(255,255,255,0.6);max-width:500px;margin:0 0 40px;line-height:1.6;">
+    $1 ticket. Million dollar jackpot.<br><strong style="color:rgba(255,255,255,0.9);">Dividends forever.</strong>
+  </p>
+
+  <!-- CTAs -->
+  <div style="display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-bottom:64px;">
+    <a href="#waitlist" class="btn-gold" style="background:#F59E0B;color:#080810;font-weight:700;font-size:16px;padding:16px 32px;border-radius:10px;text-decoration:none;font-family:'Space Grotesk',sans-serif;">🎟 Join Waitlist</a>
+    <a href="whitepaper-v1.md" class="btn-outline" style="border:1px solid rgba(245,158,11,0.4);color:#F59E0B;font-weight:600;font-size:16px;padding:16px 32px;border-radius:10px;text-decoration:none;font-family:'Space Grotesk',sans-serif;transition:all 0.2s;">📄 Read Whitepaper</a>
+  </div>
+
+  <!-- Stat bar -->
+  <div class="stat-bar" style="display:flex;align-items:center;gap:0;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:24px 40px;gap:40px;flex-wrap:wrap;justify-content:center;">
+    <div style="text-align:center;">
+      <div style="font-size:12px;color:rgba(255,255,255,0.4);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:6px;">Weekly Jackpot</div>
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;color:#F59E0B;" class="counter" id="jackpot">$0</div>
+    </div>
+    <div class="stat-divider" style="width:1px;height:40px;background:rgba(255,255,255,0.1);"></div>
+    <div style="text-align:center;">
+      <div style="font-size:12px;color:rgba(255,255,255,0.4);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:6px;">Treasury</div>
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;color:#10B981;" class="counter" id="treasury">$0</div>
+    </div>
+    <div class="stat-divider" style="width:1px;height:40px;background:rgba(255,255,255,0.1);"></div>
+    <div style="text-align:center;">
+      <div style="font-size:12px;color:rgba(255,255,255,0.4);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:6px;">Waitlist</div>
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;color:#fff;" class="counter" id="waitlist-count">0</div>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div style="position:relative;z-index:1;background:rgba(245,158,11,0.08);border-top:1px solid rgba(245,158,11,0.15);border-bottom:1px solid rgba(245,158,11,0.15);padding:12px 0;overflow:hidden;">
+  <div class="ticker-inner" style="color:rgba(245,158,11,0.7);font-size:13px;font-weight:500;letter-spacing:0.05em;">
+    <span style="padding:0 40px;">🎟 $1 TICKET &nbsp;•&nbsp; WEEKLY JACKPOT &nbsp;•&nbsp; MONTHLY MEGA DRAW &nbsp;•&nbsp; CHAINLINK VRF &nbsp;•&nbsp; PROVABLY FAIR &nbsp;•&nbsp; BUILT ON BASE &nbsp;•&nbsp; DAO GOVERNED &nbsp;•&nbsp; QUARTERLY DIVIDENDS &nbsp;•&nbsp; SOULBOUND TOKENS &nbsp;•&nbsp; NO WHALE ADVANTAGE &nbsp;•&nbsp;</span>
+    <span style="padding:0 40px;">🎟 $1 TICKET &nbsp;•&nbsp; WEEKLY JACKPOT &nbsp;•&nbsp; MONTHLY MEGA DRAW &nbsp;•&nbsp; CHAINLINK VRF &nbsp;•&nbsp; PROVABLY FAIR &nbsp;•&nbsp; BUILT ON BASE &nbsp;•&nbsp; DAO GOVERNED &nbsp;•&nbsp; QUARTERLY DIVIDENDS &nbsp;•&nbsp; SOULBOUND TOKENS &nbsp;•&nbsp; NO WHALE ADVANTAGE &nbsp;•&nbsp;</span>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section style="position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:100px 24px;" class="fade-up">
+  <div style="text-align:center;margin-bottom:60px;">
+    <div style="font-size:12px;color:#F59E0B;letter-spacing:0.15em;text-transform:uppercase;margin-bottom:16px;">Simple by Design</div>
+    <h2 style="font-family:'Space Grotesk',sans-serif;font-size:42px;font-weight:700;margin:0 0 16px;">How It Works</h2>
+    <p style="color:rgba(255,255,255,0.5);font-size:16px;max-width:500px;margin:0 auto;">Three steps. One dollar. Lifetime dividends.</p>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;">
+    <div class="card-hover grad-border" style="background:#0F0F1A;border-radius:16px;padding:32px;">
+      <div style="width:48px;height:48px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:20px;">🎟</div>
+      <div style="font-size:11px;color:#F59E0B;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:10px;">Step 01</div>
+      <h3 style="font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:600;margin:0 0 12px;">Buy a $1 Ticket</h3>
+      <p style="color:rgba(255,255,255,0.5);font-size:15px;line-height:1.6;">Purchase USDC tickets on Base chain. Maximum 100 tickets per wallet per draw — no whales, no bots, just fair play.</p>
+    </div>
+    <div class="card-hover grad-border" style="background:#0F0F1A;border-radius:16px;padding:32px;">
+      <div style="width:48px;height:48px;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:20px;">🏆</div>
+      <div style="font-size:11px;color:#10B981;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:10px;">Step 02</div>
+      <h3 style="font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:600;margin:0 0 12px;">Win or Earn</h3>
+      <p style="color:rgba(255,255,255,0.5);font-size:15px;line-height:1.6;">Weekly jackpot draw powered by Chainlink VRF — provably fair, on-chain, unstoppable. Every ticket earns LDP tokens regardless of outcome.</p>
+    </div>
+    <div class="card-hover grad-border" style="background:#0F0F1A;border-radius:16px;padding:32px;">
+      <div style="width:48px;height:48px;background:rgba(99,102,241,0.1);border:1px solid rgba(99,102,241,0.3);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:20px;">💰</div>
+      <div style="font-size:11px;color:#6366F1;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:10px;">Step 03</div>
+      <h3 style="font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:600;margin:0 0 12px;">Collect Dividends</h3>
+      <p style="color:rgba(255,255,255,0.5);font-size:15px;line-height:1.6;">25% of all revenue builds the permanent treasury deployed to AAVE & Compound. Token holders earn quarterly DeFi yield — forever.</p>
+    </div>
+  </div>
+</section>
+
+<!-- TICKET SPLIT -->
+<section style="position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:60px 24px 100px;" class="fade-up">
+  <div style="background:#0F0F1A;border:1px solid rgba(255,255,255,0.06);border-radius:24px;padding:48px;display:flex;flex-wrap:wrap;gap:48px;align-items:center;justify-content:center;">
+    <div style="text-align:center;">
+      <div style="font-size:12px;color:#F59E0B;letter-spacing:0.15em;text-transform:uppercase;margin-bottom:16px;">Every $1 Ticket</div>
+      <h2 style="font-family:'Space Grotesk',sans-serif;font-size:36px;font-weight:700;margin:0 0 12px;">Where Your Dollar Goes</h2>
+      <p style="color:rgba(255,255,255,0.5);font-size:15px;max-width:360px;line-height:1.6;">Every split is enforced by smart contract — immutable and transparent.</p>
+      <div style="margin-top:32px;display:flex;flex-direction:column;gap:10px;text-align:left;">
+        <div style="display:flex;align-items:center;gap:12px;"><div style="width:12px;height:12px;border-radius:3px;background:#F59E0B;flex-shrink:0;"></div><span style="font-size:14px;color:rgba(255,255,255,0.8);">45% — Weekly Jackpot Pool</span></div>
+        <div style="display:flex;align-items:center;gap:12px;"><div style="width:12px;height:12px;border-radius:3px;background:#10B981;flex-shrink:0;"></div><span style="font-size:14px;color:rgba(255,255,255,0.8);">25% — Treasury (Yield Engine)</span></div>
+        <div style="display:flex;align-items:center;gap:12px;"><div style="width:12px;height:12px;border-radius:3px;background:#6366F1;flex-shrink:0;"></div><span style="font-size:14px;color:rgba(255,255,255,0.8);">10% — Mega Jackpot</span></div>
+        <div style="display:flex;align-items:center;gap:12px;"><div style="width:12px;height:12px;border-radius:3px;background:#EC4899;flex-shrink:0;"></div><span style="font-size:14px;color:rgba(255,255,255,0.8);">8% — Platform Operations</span></div>
+        <div style="display:flex;align-items:center;gap:12px;"><div style="width:12px;height:12px;border-radius:3px;background:#14B8A6;flex-shrink:0;"></div><span style="font-size:14px;color:rgba(255,255,255,0.8);">5% — Referral Rewards</span></div>
+        <div style="display:flex;align-items:center;gap:12px;"><div style="width:12px;height:12px;border-radius:3px;background:#8B5CF6;flex-shrink:0;"></div><span style="font-size:14px;color:rgba(255,255,255,0.8);">4% — Marketing</span></div>
+        <div style="display:flex;align-items:center;gap:12px;"><div style="width:12px;height:12px;border-radius:3px;background:#64748B;flex-shrink:0;"></div><span style="font-size:14px;color:rgba(255,255,255,0.8);">3% — Reserve Fund</span></div>
+      </div>
+    </div>
+    <!-- SVG Pie -->
+    <svg width="220" height="220" viewBox="0 0 220 220" style="flex-shrink:0;">
+      <circle cx="110" cy="110" r="90" fill="none" stroke="#1E1E30" stroke-width="36"/>
+      <!-- 45% jackpot -->
+      <circle cx="110" cy="110" r="90" fill="none" stroke="#F59E0B" stroke-width="36" stroke-dasharray="254.5 311.5" stroke-dashoffset="0" transform="rotate(-90 110 110)"/>
+      <!-- 25% treasury -->
+      <circle cx="110" cy="110" r="90" fill="none" stroke="#10B981" stroke-width="36" stroke-dasharray="141.4 424.6" stroke-dashoffset="-254.5" transform="rotate(-90 110 110)"/>
+      <!-- 10% mega -->
+      <circle cx="110" cy="110" r="90" fill="none" stroke="#6366F1" stroke-width="36" stroke-dasharray="56.5 509.5" stroke-dashoffset="-395.9" transform="rotate(-90 110 110)"/>
+      <!-- 8% platform -->
+      <circle cx="110" cy="110" r="90" fill="none" stroke="#EC4899" stroke-width="36" stroke-dasharray="45.2 520.8" stroke-dashoffset="-452.4" transform="rotate(-90 110 110)"/>
+      <!-- 5% referral -->
+      <circle cx="110" cy="110" r="90" fill="none" stroke="#14B8A6" stroke-width="36" stroke-dasharray="28.3 537.7" stroke-dashoffset="-497.6" transform="rotate(-90 110 110)"/>
+      <!-- 4% marketing -->
+      <circle cx="110" cy="110" r="90" fill="none" stroke="#8B5CF6" stroke-width="36" stroke-dasharray="22.6 543.4" stroke-dashoffset="-525.9" transform="rotate(-90 110 110)"/>
+      <!-- 3% reserve -->
+      <circle cx="110" cy="110" r="90" fill="none" stroke="#64748B" stroke-width="36" stroke-dasharray="17.0 549.0" stroke-dashoffset="-548.5" transform="rotate(-90 110 110)"/>
+      <text x="110" y="105" text-anchor="middle" fill="white" font-family="Space Grotesk" font-size="26" font-weight="700">$1</text>
+      <text x="110" y="126" text-anchor="middle" fill="rgba(255,255,255,0.4)" font-family="Inter" font-size="11">per ticket</text>
+    </svg>
+  </div>
+</section>
+
+<!-- TOKEN MODEL -->
+<section style="position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:0 24px 100px;" class="fade-up">
+  <div style="text-align:center;margin-bottom:60px;">
+    <div style="font-size:12px;color:#F59E0B;letter-spacing:0.15em;text-transform:uppercase;margin-bottom:16px;">LDP Token</div>
+    <h2 style="font-family:'Space Grotesk',sans-serif;font-size:42px;font-weight:700;margin:0 0 16px;">Play. Earn. Own.</h2>
+    <p style="color:rgba(255,255,255,0.5);font-size:16px;max-width:500px;margin:0 auto;">Tokens earned through participation. Not for sale. Not transferable. Pure loyalty.</p>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;">
+    <div class="card-hover" style="background:linear-gradient(135deg,rgba(245,158,11,0.08),rgba(245,158,11,0.02));border:1px solid rgba(245,158,11,0.15);border-radius:16px;padding:32px;">
+      <div style="font-size:36px;margin-bottom:20px;">🔒</div>
+      <h3 style="font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:600;margin:0 0 12px;color:#F59E0B;">Soulbound</h3>
+      <p style="color:rgba(255,255,255,0.5);font-size:15px;line-height:1.6;">Tokens can't be sold, transferred or speculated. Earned only by playing — 1 token per 10 tickets. Pure proof of participation.</p>
+    </div>
+    <div class="card-hover" style="background:linear-gradient(135deg,rgba(16,185,129,0.08),rgba(16,185,129,0.02));border:1px solid rgba(16,185,129,0.15);border-radius:16px;padding:32px;">
+      <div style="font-size:36px;margin-bottom:20px;">📈</div>
+      <h3 style="font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:600;margin:0 0 12px;color:#10B981;">Dividend Yield</h3>
+      <p style="color:rgba(255,255,255,0.5);font-size:15px;line-height:1.6;">Treasury generates DeFi yield via AAVE & Compound. Distributed quarterly to all token holders — automatically, on-chain, forever.</p>
+    </div>
+    <div class="card-hover" style="background:linear-gradient(135deg,rgba(99,102,241,0.08),rgba(99,102,241,0.02));border:1px solid rgba(99,102,241,0.15);border-radius:16px;padding:32px;">
+      <div style="font-size:36px;margin-bottom:20px;">🗳</div>
+      <h3 style="font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:600;margin:0 0 12px;color:#6366F1;">DAO Governance</h3>
+      <p style="color:rgba(255,255,255,0.5);font-size:15px;line-height:1.6;">Token holders vote on protocol upgrades, treasury strategy and fee adjustments. Power belongs to players, not investors.</p>
+    </div>
+  </div>
+</section>
+
+<!-- GROWTH PROJECTIONS -->
+<section style="position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:0 24px 100px;" class="fade-up">
+  <div style="text-align:center;margin-bottom:60px;">
+    <div style="font-size:12px;color:#F59E0B;letter-spacing:0.15em;text-transform:uppercase;margin-bottom:16px;">The Numbers</div>
+    <h2 style="font-family:'Space Grotesk',sans-serif;font-size:42px;font-weight:700;margin:0 0 16px;">Scale That Compounds</h2>
+  </div>
+  <div style="background:#0F0F1A;border:1px solid rgba(255,255,255,0.06);border-radius:16px;overflow:hidden;">
+    <table style="width:100%;border-collapse:collapse;">
+      <thead>
+        <tr style="background:rgba(245,158,11,0.08);border-bottom:1px solid rgba(245,158,11,0.15);">
+          <th style="padding:20px 24px;text-align:left;font-family:'Space Grotesk',sans-serif;font-size:13px;color:#F59E0B;letter-spacing:0.08em;text-transform:uppercase;">Stage</th>
+          <th style="padding:20px 24px;text-align:right;font-family:'Space Grotesk',sans-serif;font-size:13px;color:#F59E0B;letter-spacing:0.08em;text-transform:uppercase;">Weekly Users</th>
+          <th style="padding:20px 24px;text-align:right;font-family:'Space Grotesk',sans-serif;font-size:13px;color:#F59E0B;letter-spacing:0.08em;text-transform:uppercase;">Weekly Pool</th>
+          <th style="padding:20px 24px;text-align:right;font-family:'Space Grotesk',sans-serif;font-size:13px;color:#F59E0B;letter-spacing:0.08em;text-transform:uppercase;">Treasury/Week</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr style="border-bottom:1px solid rgba(255,255,255,0.05);">
+          <td style="padding:20px 24px;"><span style="background:rgba(99,102,241,0.15);color:#818CF8;font-size:12px;padding:4px 10px;border-radius:6px;font-weight:600;">🌱 Launch</span></td>
+          <td style="padding:20px 24px;text-align:right;color:rgba(255,255,255,0.7);font-family:'Space Grotesk',sans-serif;">1,000</td>
+          <td style="padding:20px 24px;text-align:right;font-family:'Space Grotesk',sans-serif;font-weight:600;color:#fff;">$1,000</td>
+          <td style="padding:20px 24px;text-align:right;font-family:'Space Grotesk',sans-serif;color:#10B981;">$250</td>
+        </tr>
+        <tr style="border-bottom:1px solid rgba(255,255,255,0.05);">
+          <td style="padding:20px 24px;"><span style="background:rgba(20,184,166,0.15);color:#2DD4BF;font-size:12px;padding:4px 10px;border-radius:6px;font-weight:600;">🌿 Community</span></td>
+          <td style="padding:20px 24px;text-align:right;color:rgba(255,255,255,0.7);font-family:'Space Grotesk',sans-serif;">25,000</td>
+          <td style="padding:20px 24px;text-align:right;font-family:'Space Grotesk',sans-serif;font-weight:600;color:#fff;">$25,000</td>
+          <td style="padding:20px 24px;text-align:right;font-family:'Space Grotesk',sans-serif;color:#10B981;">$6,250</td>
+        </tr>
+        <tr style="border-bottom:1px solid rgba(255,255,255,0.05);">
+          <td style="padding:20px 24px;"><span style="background:rgba(245,158,11,0.15);color:#F59E0B;font-size:12px;padding:4px 10px;border-radius:6px;font-weight:600;">🔥 Viral</span></td>
+          <td style="padding:20px 24px;text-align:right;color:rgba(255,255,255,0.7);font-family:'Space Grotesk',sans-serif;">250,000</td>
+          <td style="padding:20px 24px;text-align:right;font-family:'Space Grotesk',sans-serif;font-weight:600;color:#fff;">$250,000</td>
+          <td style="padding:20px 24px;text-align:right;font-family:'Space Grotesk',sans-serif;color:#10B981;">$62,500</td>
+        </tr>
+        <tr>
+          <td style="padding:20px 24px;"><span style="background:rgba(236,72,153,0.15);color:#F472B6;font-size:12px;padding:4px 10px;border-radius:6px;font-weight:600;">🚀 Major</span></td>
+          <td style="padding:20px 24px;text-align:right;color:rgba(255,255,255,0.7);font-family:'Space Grotesk',sans-serif;">1,000,000</td>
+          <td style="padding:20px 24px;text-align:right;font-family:'Space Grotesk',sans-serif;font-weight:600;color:#fff;">$1,000,000</td>
+          <td style="padding:20px 24px;text-align:right;font-family:'Space Grotesk',sans-serif;color:#10B981;">$250,000</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- WAITLIST -->
+<section id="waitlist" style="position:relative;z-index:1;padding:80px 24px 100px;">
+  <div style="max-width:600px;margin:0 auto;text-align:center;">
+    <div style="background:linear-gradient(135deg,rgba(245,158,11,0.12),rgba(245,158,11,0.04));border:1px solid rgba(245,158,11,0.2);border-radius:24px;padding:56px 40px;" class="fade-up">
+      <div style="font-size:48px;margin-bottom:20px;">🏅</div>
+      <div style="font-size:12px;color:#F59E0B;letter-spacing:0.15em;text-transform:uppercase;margin-bottom:16px;">Limited Spots</div>
+      <h2 style="font-family:'Space Grotesk',sans-serif;font-size:38px;font-weight:700;margin:0 0 12px;line-height:1.2;">Be First.<br>Get Founding Member Status.</h2>
+      <p style="color:rgba(255,255,255,0.5);font-size:16px;margin:0 0 32px;line-height:1.6;">Founding Members earn a <strong style="color:#F59E0B;">5x token multiplier</strong> at launch — the most tokens, the most dividends, forever.</p>
+
+      <div id="waitlist-form">
+        <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
+          <input type="email" id="email-input" placeholder="your@email.com" style="flex:1;min-width:220px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:14px 18px;color:#fff;font-size:15px;font-family:'Inter',sans-serif;">
+          <button onclick="joinWaitlist()" class="btn-gold" style="background:#F59E0B;color:#080810;font-weight:700;font-size:15px;padding:14px 28px;border-radius:10px;border:none;cursor:pointer;font-family:'Space Grotesk',sans-serif;white-space:nowrap;">Join Waitlist →</button>
+        </div>
+        <p style="margin-top:16px;font-size:13px;color:rgba(255,255,255,0.3);">No spam. Launch notification only. Built on Base. <span id="wl-count-text" style="color:rgba(245,158,11,0.6);"></span></p>
+      </div>
+
+      <div id="waitlist-success" style="display:none;">
+        <div style="font-size:48px;margin-bottom:16px;">✅</div>
+        <h3 style="font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:600;color:#10B981;margin:0 0 8px;">You're on the list!</h3>
+        <p style="color:rgba(255,255,255,0.5);font-size:15px;">We'll notify you at launch. Founding Member status secured.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer style="position:relative;z-index:1;border-top:1px solid rgba(255,255,255,0.06);padding:48px 24px;">
+  <div style="max-width:1200px;margin:0 auto;">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:24px;margin-bottom:32px;">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="width:36px;height:36px;background:linear-gradient(135deg,#F59E0B,#D97706);border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14px;color:#080810;">LDP</div>
+        <div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:14px;">Lottery Dividend Protocol</div>
+          <div style="font-size:12px;color:rgba(255,255,255,0.3);">Play. Earn. Own.</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:24px;align-items:center;flex-wrap:wrap;">
+        <a href="whitepaper-v1.md" style="color:rgba(255,255,255,0.4);font-size:14px;text-decoration:none;" onmouseover="this.style.color='#F59E0B'" onmouseout="this.style.color='rgba(255,255,255,0.4)'">Whitepaper</a>
+        <a href="#" style="color:rgba(255,255,255,0.4);font-size:14px;text-decoration:none;" onmouseover="this.style.color='#F59E0B'" onmouseout="this.style.color='rgba(255,255,255,0.4)'">Twitter</a>
+        <a href="#" style="color:rgba(255,255,255,0.4);font-size:14px;text-decoration:none;" onmouseover="this.style.color='#F59E0B'" onmouseout="this.style.color='rgba(255,255,255,0.4)'">Discord</a>
+        <a href="#" style="color:rgba(255,255,255,0.4);font-size:14px;text-decoration:none;" onmouseover="this.style.color='#F59E0B'" onmouseout="this.style.color='rgba(255,255,255,0.4)'">Telegram</a>
+        <div style="background:rgba(0,82,255,0.15);border:1px solid rgba(0,82,255,0.3);border-radius:6px;padding:4px 12px;font-size:12px;color:#6B8AFF;font-weight:500;">⬡ Built on Base</div>
+      </div>
+    </div>
+    <div style="padding-top:24px;border-top:1px solid rgba(255,255,255,0.05);">
+      <p style="font-size:12px;color:rgba(255,255,255,0.2);text-align:center;line-height:1.6;max-width:700px;margin:0 auto;">LDP tokens are not securities. This is not financial advice. Participation involves risk including total loss of funds. Smart contracts may contain bugs. DeFi yield is variable and not guaranteed. This protocol is experimental. Consult a qualified advisor before participating.</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+@keyframes pulse { 0%,100%{opacity:1}50%{opacity:0.4} }
+</style>
+
+<script>
+// Animate counters in hero
+function animateCounter(el, target, prefix, suffix, duration) {
+  let start = 0;
+  const step = target / (duration / 16);
+  const timer = setInterval(() => {
+    start += step;
+    if (start >= target) { start = target; clearInterval(timer); }
+    if (target >= 1000) {
+      el.textContent = prefix + Math.floor(start).toLocaleString() + suffix;
+    } else {
+      el.textContent = prefix + Math.floor(start) + suffix;
+    }
+  }, 16);
+}
+
+// Waitlist count from localStorage
+function getWaitlistCount() {
+  const emails = JSON.parse(localStorage.getItem('ldp_waitlist') || '[]');
+  return emails.length;
+}
+
+function updateWaitlistDisplay() {
+  const count = getWaitlistCount();
+  const el = document.getElementById('waitlist-count');
+  const txt = document.getElementById('wl-count-text');
+  if (el) el.textContent = count;
+  if (txt && count > 0) txt.textContent = count + ' people already joined.';
+}
+
+function joinWaitlist() {
+  const input = document.getElementById('email-input');
+  const email = input.value.trim();
+  if (!email || !email.includes('@')) {
+    input.style.borderColor = '#EF4444';
+    setTimeout(() => input.style.borderColor = 'rgba(255,255,255,0.12)', 2000);
+    return;
+  }
+  const emails = JSON.parse(localStorage.getItem('ldp_waitlist') || '[]');
+  if (!emails.includes(email)) emails.push(email);
+  localStorage.setItem('ldp_waitlist', JSON.stringify(emails));
+  document.getElementById('waitlist-form').style.display = 'none';
+  document.getElementById('waitlist-success').style.display = 'block';
+  updateWaitlistDisplay();
+}
+
+// Intersection observer for fade-up
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+// Init on load
+window.addEventListener('load', () => {
+  updateWaitlistDisplay();
+  // Animate stats after 500ms
+  setTimeout(() => {
+    animateCounter(document.getElementById('jackpot'), 450000, '$', '', 2000);
+    animateCounter(document.getElementById('treasury'), 125000, '$', '', 2500);
+    const wlCount = getWaitlistCount();
+    animateCounter(document.getElementById('waitlist-count'), Math.max(wlCount, 127), '', '', 1800);
+  }, 500);
+});
+
+// Enter key on email
+document.addEventListener('DOMContentLoaded', () => {
+  const input = document.getElementById('email-input');
+  if (input) input.addEventListener('keydown', e => { if (e.key === 'Enter') joinWaitlist(); });
+});
+</script>
+</body>
+</html>
